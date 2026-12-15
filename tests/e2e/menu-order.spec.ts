@@ -86,7 +86,7 @@ test("muestra una campaña y completa el flujo del pedido sin escribir en Neon",
 
   await page.getByPlaceholder("Tu nombre").fill("Cliente E2E");
   await page.getByPlaceholder("Ej. Calle 10 #14-25").fill("Calle E2E # 1-23");
-  await page.getByPlaceholder("Ej. 3213166885").fill("3001112233");
+  await page.getByRole("textbox", { name: "Teléfono Celular", exact: true }).fill("3001112233");
   await page.getByPlaceholder("Ej. Sin cebolla, llamar al llegar...").fill(
     "Prueba desde Playwright"
   );
@@ -156,25 +156,21 @@ test("permite navegar el menú con teclado y sin desbordamiento en móvil", asyn
   expect(horizontalOverflow).toBe(false);
 });
 
-for (const status of [429, 504]) {
-  test(`permite continuar el pedido cuando Gemini responde ${status}`, async ({ page }) => {
+  test("permite continuar el pedido sin consultar el asistente deshabilitado", async ({ page }) => {
+    let chatRequests = 0;
     await page.route("**/api/menu", route => route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({ categories: [{ name: "Especiales", products: [product] }], campaign: null }),
     }));
-    await page.route("**/api/chat-menu", route => route.fulfill({
-      status, contentType: "application/json",
-      body: JSON.stringify({ error: "Puedes continuar con tu pedido sin el asistente." }),
-    }));
+    await page.route("**/api/chat-menu", route => {
+      chatRequests++;
+      return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Asistente no disponible" }) });
+    });
     await page.goto("/menu");
     await page.getByRole("button", { name: `Agregar un combo de ${product.name}` }).click();
-    await page.getByRole("button", { name: /Hablar con Gemini/ }).click();
-    await expect(page.getByText("Puedes continuar con tu pedido sin el asistente.", { exact: true })).toBeVisible();
-    const confirm = page.getByRole("button", { name: /Confirmar Productos y Datos de Envío/ });
-    // The existing CTA bounces continuously; keyboard activation avoids animation timing.
-    await confirm.focus();
-    await confirm.press("Enter");
+    await expect(page.getByRole("button", { name: /Hablar con Gemini/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Continuar con el pedido", exact: true }).click();
     await expect(page.getByPlaceholder("Tu nombre")).toBeVisible();
     await expect(page.getByRole("button", { name: "Enviar pedido", exact: true })).toBeEnabled();
+    expect(chatRequests).toBe(0);
   });
-}

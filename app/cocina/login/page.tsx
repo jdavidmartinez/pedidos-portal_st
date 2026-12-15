@@ -16,7 +16,9 @@ export default function KitchenLoginPage() {
 function KitchenLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isAdminLogin = searchParams.get("next") === "/admin";
+  const destination = searchParams.get("next");
+  const adminDestination = destination === "/admin/facturas" ? destination : "/admin";
+  const isAdminLogin = destination === "/admin" || destination === "/admin/facturas";
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -44,7 +46,7 @@ function KitchenLoginForm() {
 
       router.replace(
         isAdminLogin && payload.user?.role === "admin"
-          ? "/admin"
+          ? adminDestination
           : "/cocina"
       );
       router.refresh();

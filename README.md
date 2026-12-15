@@ -70,6 +70,11 @@ WhatsApp no transporta las órdenes y no requiere API, QR ni sesión automatizad
 
 ## Acceso y roles
 
+El administrador puede convertir facturas PDF escaneadas o digitales a Excel
+desde `/admin/facturas`: carga, revisión editable y descarga `.xlsx`.
+Reutiliza la clave de Gemini; consulta [configuración y límites](docs/invoice-extraction.md).
+El almacenamiento de facturas queda como [tarea futura F01](docs/feature-backlog.md).
+
 `/cocina` requiere un usuario activo con rol `kitchen` o `admin`. `/admin` y
 las APIs de catálogo y campañas requieren específicamente el rol `admin`.
 Los usuarios, hashes de contraseña y sesiones revocables se guardan en Neon;
