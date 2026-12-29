@@ -8,6 +8,7 @@ import AdminCampaignsClient from "./admin-campaigns-client";
 import AdminBlobCleanup from "./admin-blob-cleanup";
 import AdminDeliveryZonesClient from "./admin-delivery-zones-client";
 import AdminImageUploader from "./admin-image-uploader";
+import AdminRestaurantSettings from "./admin-restaurant-settings";
 
 interface Product {
   id: string;
@@ -233,6 +234,7 @@ export default function AdminMenuClient({ username }: Props) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <a href="#restaurant-settings" className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white transition hover:border-[#facc15] hover:text-[#facc15]">Configuración</a>
             <a href="/admin/facturas" className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white transition hover:border-[#facc15] hover:text-[#facc15]">Facturas a Excel</a>
             <a href="/admin/usuarios" className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white transition hover:border-[#facc15] hover:text-[#facc15]">Usuarios</a>
             <a href="/cuenta" className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white transition hover:border-[#facc15] hover:text-[#facc15]">Mi cuenta</a>
@@ -242,6 +244,7 @@ export default function AdminMenuClient({ username }: Props) {
         </div>
       </header>
 
+      <AdminRestaurantSettings />
       <AdminCampaignsClient />
       <AdminDeliveryZonesClient />
       <AdminBlobCleanup />

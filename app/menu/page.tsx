@@ -9,10 +9,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CategoriasMenu, Producto } from './data';
 import type { Order } from '@/types/order';
 import { DATA_PROCESSING_POLICY_VERSION } from '@/lib/privacy/data-processing';
+import { formatRestaurantWhatsApp, restaurantSettingsSchema, restaurantWhatsAppUrl, type RestaurantSettings } from '@/lib/restaurant/restaurant-settings-schema';
 
 const GEMINI_ASSISTANT_ENABLED = false;
-const RESTAURANT_WHATSAPP_NUMBER = "573213166885";
-const RESTAURANT_WHATSAPP_URL = `https://wa.me/${RESTAURANT_WHATSAPP_NUMBER}?text=${encodeURIComponent("Hola, quiero comunicarme con el restaurante.")}`;
 
 interface Mensaje {
   role: 'user' | 'bot';
@@ -103,6 +102,7 @@ function formatPromotionDate(value: string) {
 }
 
 export default function LandingMenuPage() {
+  const [restaurantSettings, setRestaurantSettings] = useState<RestaurantSettings | null>(null);
   const [menu, setMenu] = useState<CategoriasMenu>({});
   const [categoriaActiva, setCategoriaActiva] = useState('');
   const [menuLoading, setMenuLoading] = useState(true);
@@ -132,6 +132,20 @@ export default function LandingMenuPage() {
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const orderSubmittedRef = useRef(orderSubmitted);
   const rememberCustomerRef = useRef(rememberCustomer);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const response = await fetch('/api/restaurant-settings', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        const parsed = restaurantSettingsSchema.safeParse(data.settings);
+        if (!controller.signal.aborted && parsed.success) setRestaurantSettings(parsed.data);
+      } catch { /* Contact availability must not prevent a customer from ordering. */ }
+    })();
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     orderSubmittedRef.current = orderSubmitted;
@@ -484,8 +498,8 @@ export default function LandingMenuPage() {
   return (
     /* Global user text selection matching brand red #B03336 */
     <div className="relative min-h-screen pb-12 selection:bg-[#B03336] selection:text-[#FEFEFE]">
-      <a
-        href={RESTAURANT_WHATSAPP_URL}
+      {restaurantSettings ? <a
+        href={restaurantWhatsAppUrl(restaurantSettings.whatsappNumber)}
         target="_blank"
         rel="noreferrer"
         aria-label="Hablar con el restaurante por WhatsApp"
@@ -493,8 +507,8 @@ export default function LandingMenuPage() {
       >
         <span aria-hidden="true" className="text-lg leading-none">◔</span>
         <span>WhatsApp</span>
-        <span className="hidden text-xs font-medium sm:inline">321 316 6885</span>
-      </a>
+        <span className="hidden text-xs font-medium sm:inline">{formatRestaurantWhatsApp(restaurantSettings.whatsappNumber)}</span>
+      </a> : null}
       
       <style dangerouslySetInnerHTML={{__html: `
         @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@600;700;900&display=swap');

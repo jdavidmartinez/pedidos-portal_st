@@ -70,6 +70,9 @@ WhatsApp no transporta las órdenes y no requiere API, QR ni sesión automatizad
 
 ## Acceso y roles
 
+El administrador puede cambiar el WhatsApp público desde **Configuración del
+restaurante** en `/admin`. Consulta la [configuración y migración requerida](docs/restaurant-settings.md).
+
 El administrador puede convertir facturas PDF escaneadas o digitales a Excel
 desde `/admin/facturas`: carga, revisión editable y descarga `.xlsx`.
 Reutiliza la clave de Gemini; consulta [configuración y límites](docs/invoice-extraction.md).
